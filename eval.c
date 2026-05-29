@@ -328,7 +328,7 @@ struct expr *parseprimary(char **ps, char *es) {
 
 // NUL-terminate all the counted strings.
 struct expr *nulterminate(struct expr *expr) {
-  int number;
+  literal_t number;
   struct literalexpr *lexpr;
   struct unaryexpr *uexpr;
   struct binaryexpr *bexpr;
@@ -340,7 +340,7 @@ struct expr *nulterminate(struct expr *expr) {
   case LITERAL:
     lexpr = (struct literalexpr *)expr;
     *lexpr->evalue = '\0';
-    sscanf(lexpr->value, "%i", &number);
+    number = strtoull(lexpr->value, 0, 0);
     lexpr->number = number;
     break;
 
