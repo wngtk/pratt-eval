@@ -1,4 +1,5 @@
 #include <assert.h>
+#include <stdarg.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -47,6 +48,15 @@ struct env {
   char *key[10];
   int value[10];
 };
+
+char const *Sprintf(char const *fmt, ...) {
+  static char buf[1024];
+  va_list args;
+  va_start(args, fmt);
+  vsprintf(buf, fmt, args);
+  va_end(args);
+  return buf;
+}
 
 void panic(const char *s) {
   fprintf(stderr, "%s\n", s);
@@ -101,10 +111,16 @@ literal_t eval(struct expr *expr) {
     break;
   case UNARY: {
     struct unaryexpr *p = (void *)expr;
-    if (p->op == '+') {
+    switch (p->op) {
+    case '+':
       res = eval(p->expr);
-    } else {
+      break;
+    case '-':
       res = -eval(p->expr);
+      break;
+    default:
+      panic(Sprintf("unsupported unary operator: %c", p->op));
+      break;
     }
   } break;
   case BINARY: {
@@ -125,7 +141,9 @@ literal_t eval(struct expr *expr) {
       res = lhs * rhs;
       break;
     case '/':
-      if (rhs == 0) { panic("division by zero"); }
+      if (rhs == 0) {
+        panic("division by zero");
+      }
       res = lhs / rhs;
       break;
     default:
