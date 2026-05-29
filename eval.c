@@ -125,6 +125,7 @@ literal_t eval(struct expr *expr) {
       res = lhs * rhs;
       break;
     case '/':
+      if (rhs == 0) { panic("division by zero"); }
       res = lhs / rhs;
       break;
     default:
