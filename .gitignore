@@ -1,0 +1,11 @@
+# Build artifacts
+/a.out
+/eval
+/eval-debug
+/*.o
+/*.d
+
+# Debug artifacts
+core
+core.*
+
